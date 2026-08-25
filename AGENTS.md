@@ -17,7 +17,7 @@ casa-standard-ref: 7cdb964                 # versão do casa-standard de origem 
 ArchiGraph: editor 3D de grafos de arquitetura (cena WebGL three.js) para desenhar grafos com `weight` ≠ distância 3D e animar passo a passo buscas (BFS, DFS, Dijkstra, A*).
 Uso local/educacional: build single-file `dist/index.html` — sem backend, sem banco; CI/deploy em GitHub Actions → Pages (ADR-0009).
 Stack: Vite 7 + React 19 + three 0.185 + Tailwind 4; package manager **bun**.
-Estado em hooks puros (`useGraphEditor`); a cena é espelho imperativo do React (ADR-0001).
+Estado do grafo em hook puro (`useGraphEditor`); configurações de vista no `viewSettingsStore` (TanStack Store, persistidas em `archigraph:settings:v1` — ADR-0010); a cena é espelho imperativo do React (ADR-0001).
 Algoritmos = geradores puros de passos + replay integral (ADR-0002); weight obrigatório e independente da distância (ADR-0003).
 
 ## Infra & ambientes
@@ -51,6 +51,8 @@ Bypass de gate só com `git commit --no-verify` deliberado (e a decisão fica se
 ## Gotchas
 <!-- Conhecimento NÃO-INFERÍVEL que já custou tentativas falhas. Todo gotcha
      descoberto pelo agente DEVE ser registrado aqui. -->
+
+- Divergência pré-existente ledger↔arquivos (detectada 2026-08-24): no `docs/BACKLOG.md`, ADR-0005 = "Estado em hooks React sem biblioteca externa" e ADR-0006 = force layout, mas o arquivo `docs/adr/0005-*.md` É o force layout, e os ADR-0005/0007/0008 do ledger não têm arquivo. O `superseded-by` do ADR-0005 ficou por preencher por isso (ADR-0010). Não renomear arquivos/ledger sem envelope de docs próprio.
 
 - `scripts/docs-reserve` slugifica o título: `*` e acentos somem — "Heurística A*…" vira `heuristica-a-nao-admissivel-…` no filename (o H1/título exibido mantém o original).
 - O parser de frontmatter do `docs-check` aceita só YAML simples (escalar, lista inline `[...]`, lista em bloco) — sintaxe além disso é **erro**, nunca ignorado.

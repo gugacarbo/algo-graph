@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useSelector } from "@tanstack/react-store";
 import { Viewport } from "./components/Viewport";
 import { TopBar } from "./components/TopBar";
 import { SettingsDialog } from "./components/SettingsDialog";
@@ -6,6 +7,8 @@ import { GraphPanel } from "./components/panels/GraphPanel";
 import { InspectorPanel } from "./components/panels/InspectorPanel";
 import { AlgorithmsPanel } from "./components/panels/AlgorithmsPanel";
 import { isValidGraph, useGraphEditor } from "./state";
+import { viewSettingsStore } from "./settingsStore";
+import type { SceneViewReport } from "./settingsStore";
 import { useAlgorithmRunner } from "./hooks/useAlgorithmRunner";
 import { computeForceLayout } from "./layout";
 import type { GraphScene } from "./engine/GraphScene";
@@ -39,8 +42,16 @@ export default function App() {
   });
   const [toasts, setToasts] = useState<Toast[]>([]);
   const [layingOut, setLayingOut] = useState(false);
-  const [view2D, setView2D] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
+
+  // View settings live in the TanStack store (ADR-0010) — persisted to
+  // localStorage under archigraph:settings:v1 (SPEC-0001).
+  const view2D = useSelector(viewSettingsStore, (s) => s.view2D);
+  const setView2D = useCallback((v: boolean) => viewSettingsStore.actions.setView2D(v), []);
+  const handleCameraChange = useCallback(
+    (report: SceneViewReport) => viewSettingsStore.actions.applySceneView(report),
+    [],
+  );
 
   const toastSeq = useRef(0);
   const layoutRaf = useRef(0);
@@ -379,6 +390,7 @@ export default function App() {
             onNodeDrag={handleNodeDrag}
             onAddNodeAt={handleAddNodeAt}
             onConnectPick={handleConnectPick}
+            onCameraChange={handleCameraChange}
           />
 
           {/* state legend */}

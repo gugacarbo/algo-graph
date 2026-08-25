@@ -16,6 +16,7 @@ import type {
 } from "../types";
 import { DEFAULT_EDGE_COLOR, KIND_META, edgeColor, nodeColor, nodeRadius } from "../types";
 import type { EdgeAlgoState, NodeAlgoState } from "../algorithms/types";
+import type { SceneViewReport, ViewSettings } from "../settingsStore";
 
 export interface GraphSceneCallbacks {
   onSelect: (sel: Selection | null) => void;
@@ -23,6 +24,11 @@ export interface GraphSceneCallbacks {
   onNodeDragEnd: (id: string, pos: Vec3) => void;
   onAddNodeAt: (pos: Vec3) => void;
   onConnectPick: (nodeId: string) => void;
+  /**
+   * Camera moved (end of orbit/pan/zoom or tween). The scene only reports;
+   * persisting is the store's job (ADR-0010).
+   */
+  onCameraChange?: (report: SceneViewReport) => void;
 }
 
 interface LabelLine {
@@ -166,6 +172,12 @@ export class GraphScene {
   private shell: THREE.LineSegments;
   private reflections = true;
   private view2D = false;
+  /**
+   * Per-mode camera memory (ADR-0010): 2D pans touch the OrbitControls target
+   * shared with 3D, so each mode remembers its own view and is restored on re-entry.
+   */
+  private cam3DView: { position: THREE.Vector3; target: THREE.Vector3 } | null = null;
+  private cam2DView: { target: THREE.Vector3; zoom: number } | null = null;
   private autoRotateSetting = false;
   /** Configured seconds of idle time before auto-rotation starts. */
   private autoRotateDelay = 2;
@@ -182,6 +194,7 @@ export class GraphScene {
   private onPointerUpB = (e: PointerEvent) => this.onPointerUp(e);
   private onDblClickB = (e: MouseEvent) => this.onDblClick(e);
   private onWheelB = () => (this.interactionCool = this.autoRotateDelay);
+  private onControlsEndB = () => this.onControlsEnd();
 
   constructor(container: HTMLElement, cb: GraphSceneCallbacks) {
     this.container = container;
@@ -216,6 +229,7 @@ export class GraphScene {
     this.controls.enableDamping = true;
     this.controls.dampingFactor = 0.08;
     this.controls.target.set(0, -1, 0);
+    this.cam3DView = { position: this.camera.position.clone(), target: this.controls.target.clone() };
     this.controls.minDistance = 6;
     this.controls.maxDistance = 180;
     // Ortho zoom limits matching the dolly limits above.
@@ -293,6 +307,7 @@ export class GraphScene {
     window.addEventListener("pointerup", this.onPointerUpB);
     dom.addEventListener("dblclick", this.onDblClickB);
     dom.addEventListener("wheel", this.onWheelB, { passive: true });
+    this.controls.addEventListener("end", this.onControlsEndB);
 
     this.ro = new ResizeObserver(() => this.onResize());
     this.ro.observe(container);
@@ -370,16 +385,45 @@ export class GraphScene {
     this.controls.enableRotate = !enabled;
     this.controls.mouseButtons.LEFT = enabled ? THREE.MOUSE.PAN : THREE.MOUSE.ROTATE;
     if (enabled) {
-      const target = this.controls.target.clone();
-      const dist = Math.max(this.camera.position.distanceTo(target), 12);
-      this.ortho.position.copy(target).add(new THREE.Vector3(0, 0, dist));
-      // Framing comes from the 2D field of view (independent of the 3D FOV).
-      this.applyFov2D(this.fov2D);
+      // Freeze the 3D view before 2D pans touch the shared target.
+      if (this.cam3DView) {
+        this.cam3DView.position.copy(this.camera.position);
+        this.cam3DView.target.copy(this.controls.target);
+      }
+      if (this.cam2DView) {
+        // Return to the last 2D view (persisted or seen earlier this session).
+        this.controls.target.copy(this.cam2DView.target);
+        this.ortho.position
+          .copy(this.cam2DView.target)
+          .add(
+            new THREE.Vector3(
+              0,
+              0,
+              Math.max(ORTHO_HALF_H / (this.cam2DView.zoom * Math.tan(THREE.MathUtils.degToRad(this.fov2D / 2))), 12),
+            ),
+          );
+        this.ortho.zoom = this.cam2DView.zoom;
+        this.ortho.updateProjectionMatrix();
+      } else {
+        const target = this.controls.target.clone();
+        const dist = Math.max(this.camera.position.distanceTo(target), 12);
+        this.ortho.position.copy(target).add(new THREE.Vector3(0, 0, dist));
+        // Framing comes from the 2D field of view (independent of the 3D FOV).
+        this.applyFov2D(this.fov2D);
+        this.cam2DView = { target: this.controls.target.clone(), zoom: this.ortho.zoom };
+      }
       this.controls.object = this.ortho;
     } else {
+      // Freeze the 2D view, then resume 3D where it was left.
+      this.cam2DView = { target: this.controls.target.clone(), zoom: this.ortho.zoom };
+      if (this.cam3DView) {
+        this.camera.position.copy(this.cam3DView.position);
+        this.controls.target.copy(this.cam3DView.target);
+      }
       this.controls.object = this.camera;
     }
     this.controls.update();
+    this.emitCameraChange();
   }
 
   /** Active camera: perspective in 3D, orthographic in 2D. */
@@ -398,6 +442,38 @@ export class GraphScene {
     this.autoRotateSetting = s.autoRotate;
     if (!s.autoRotate) this.controls.autoRotate = false;
     if (this.view2D) this.applyFov2D(s.fov2D);
+    if (this.view2D && this.cam2DView) this.cam2DView.zoom = this.ortho.zoom;
+  }
+
+  /**
+   * Apply a persisted view (SPEC-0001): per-mode cameras from the store, used
+   * instead of the first-visit auto-fit when a payload existed.
+   */
+  setRestoredView(view: ViewSettings) {
+    const p = view.cam3D.position;
+    const t = view.cam3D.target;
+    this.cam3DView = { position: new THREE.Vector3(p.x, p.y, p.z), target: new THREE.Vector3(t.x, t.y, t.z) };
+    if (!this.view2D) {
+      this.camera.position.copy(this.cam3DView.position);
+      this.controls.target.copy(this.cam3DView.target);
+    }
+    const ct = view.cam2D.target;
+    this.cam2DView = { target: new THREE.Vector3(ct.x, ct.y, ct.z), zoom: view.cam2D.zoom };
+    if (this.view2D) {
+      this.controls.target.copy(this.cam2DView.target);
+      this.ortho.position
+        .copy(this.cam2DView.target)
+        .add(
+          new THREE.Vector3(
+            0,
+            0,
+            Math.max(ORTHO_HALF_H / (this.cam2DView.zoom * Math.tan(THREE.MathUtils.degToRad(this.fov2D / 2))), 12),
+          ),
+        );
+      this.ortho.zoom = this.cam2DView.zoom;
+      this.ortho.updateProjectionMatrix();
+    }
+    this.controls.update();
   }
 
   /** Size the orthographic frustum from the 2D field of view (same math as 3D: dist × tan(fov/2)). */
@@ -496,6 +572,7 @@ export class GraphScene {
     cancelAnimationFrame(this.raf);
     this.ro.disconnect();
     this.themeObserver.disconnect();
+    this.controls.removeEventListener("end", this.onControlsEndB);
     const dom = this.renderer.domElement;
     dom.removeEventListener("pointerdown", this.onPointerDownB);
     dom.removeEventListener("pointermove", this.onPointerMoveB);
@@ -1212,6 +1289,40 @@ export class GraphScene {
   }
 
   /* ================================================================ */
+  /* Camera reporting (ADR-0010)                                       */
+  /* ================================================================ */
+
+  /** OrbitControls finished a user interaction — remember + report the view. */
+  private onControlsEnd() {
+    if (this.view2D) {
+      this.cam2DView = { target: this.controls.target.clone(), zoom: this.ortho.zoom };
+    } else {
+      this.cam3DView = { position: this.camera.position.clone(), target: this.controls.target.clone() };
+    }
+    this.emitCameraChange();
+  }
+
+  /** Round for persistence; the store owns the serialized form. */
+  private roundVec(v: THREE.Vector3): Vec3 {
+    return {
+      x: Math.round(v.x * 1000) / 1000,
+      y: Math.round(v.y * 1000) / 1000,
+      z: Math.round(v.z * 1000) / 1000,
+    };
+  }
+
+  private emitCameraChange() {
+    const emit = this.cb.onCameraChange;
+    if (!emit) return;
+    const report: SceneViewReport = {};
+    if (this.cam3DView)
+      report.cam3D = { position: this.roundVec(this.cam3DView.position), target: this.roundVec(this.cam3DView.target) };
+    if (this.cam2DView)
+      report.cam2D = { target: this.roundVec(this.cam2DView.target), zoom: Math.round(this.cam2DView.zoom * 1000) / 1000 };
+    if (report.cam2D || report.cam3D) emit(report);
+  }
+
+  /* ================================================================ */
   /* Render loop                                                       */
   /* ================================================================ */
 
@@ -1284,7 +1395,16 @@ export class GraphScene {
       } else {
         this.camera.position.lerpVectors(this.focusTween.fromC, this.focusTween.toC, ease);
       }
-      if (k >= 1) this.focusTween = null;
+      if (k >= 1) {
+        this.focusTween = null;
+        // Capture the tween result in the active mode's memory and report it.
+        if (this.view2D) {
+          this.cam2DView = { target: this.controls.target.clone(), zoom: this.ortho.zoom };
+        } else {
+          this.cam3DView = { position: this.camera.position.clone(), target: this.controls.target.clone() };
+        }
+        this.emitCameraChange();
+      }
     }
 
     this.renderer.render(this.scene, this.cam());

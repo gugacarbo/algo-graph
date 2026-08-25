@@ -68,5 +68,36 @@
     "builds-on": [],
     "superseded-by": null,
     "implemented-by": []
+  },
+  {
+    "id": "ADR-0010",
+    "path": "docs/adr/0010-estado-local-com-tanstack-store-e-configuracoes-persistidas-em-localstorage.md",
+    "layer": "adr",
+    "title": "Estado local com TanStack Store e configurações persistidas em localStorage",
+    "status": "accepted",
+    "builds-on": [
+      "ADR-0001"
+    ],
+    "superseded-by": null,
+    "implemented-by": []
+  },
+  {
+    "id": "SPEC-0001",
+    "path": "docs/specs/0001-persistencia-de-configuracoes-de-visualizacao.md",
+    "layer": "specs",
+    "title": "Persistência de configurações de visualização",
+    "status": "implemented",
+    "builds-on": [
+      "ADR-0001",
+      "ADR-0010"
+    ],
+    "superseded-by": null,
+    "implemented-by": [
+      "src/settingsStore.ts",
+      "src/settingsStore.test.ts",
+      "src/engine/GraphScene.ts",
+      "src/components/Viewport.tsx",
+      "src/App.tsx"
+    ]
   }
 ]

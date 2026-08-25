@@ -2,6 +2,8 @@ import { useEffect, useRef } from "react";
 import { GraphScene } from "../engine/GraphScene";
 import type { CameraSettings, Graph, LabelSettings, Selection, Vec3 } from "../types";
 import type { EdgeAlgoState, NodeAlgoState } from "../algorithms/types";
+import { hadStoredView, viewSettingsStore } from "../settingsStore";
+import type { SceneViewReport } from "../settingsStore";
 
 interface ViewportProps {
   graph: Graph;
@@ -20,6 +22,7 @@ interface ViewportProps {
   onNodeDrag: (id: string, pos: Vec3) => void;
   onAddNodeAt: (pos: Vec3) => void;
   onConnectPick: (nodeId: string) => void;
+  onCameraChange: (report: SceneViewReport) => void;
 }
 
 /**
@@ -57,6 +60,7 @@ export function Viewport(props: ViewportProps) {
       onNodeDragEnd: () => undefined,
       onAddNodeAt: (pos) => live.current.onAddNodeAt(pos),
       onConnectPick: (id) => live.current.onConnectPick(id),
+      onCameraChange: (report) => live.current.onCameraChange(report),
     });
     sceneRef.current = scene;
 
@@ -69,7 +73,9 @@ export function Viewport(props: ViewportProps) {
     scene.setCameraSettings(live.current.cameraSettings);
     scene.setConnectMode(live.current.connectActive, live.current.connectSource);
     scene.setAlgoStates(live.current.nodeStates, live.current.edgeStates);
-    scene.fitToView();
+    // Returning user: restore the persisted view. First visit: auto-fit.
+    if (hadStoredView) scene.setRestoredView(viewSettingsStore.state);
+    else scene.fitToView();
 
     return () => {
       sceneRef.current = null;

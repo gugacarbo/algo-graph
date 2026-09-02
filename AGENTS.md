@@ -14,14 +14,14 @@ casa-standard-ref: 7cdb964                 # versão do casa-standard de origem 
 > Regras de um pacote específico → <subdir>/AGENTS.md (lazy nativo, nearest-wins).
 
 ## Contexto em 5 linhas
-ArchiGraph: editor 3D de grafos de arquitetura (cena WebGL three.js) para desenhar grafos com `weight` ≠ distância 3D e animar passo a passo buscas (BFS, DFS, Dijkstra, A*).
+algo-graph: editor 3D de grafos de arquitetura (cena WebGL three.js) para desenhar grafos com `weight` ≠ distância 3D e animar passo a passo buscas (BFS, DFS, Dijkstra, A*).
 Uso local/educacional: build single-file `dist/index.html` — sem backend, sem banco; CI/deploy em GitHub Actions → Pages (ADR-0009).
 Stack: Vite 7 + React 19 + three 0.185 + Tailwind 4; package manager **bun**.
-Estado do grafo em hook puro (`useGraphEditor`); configurações de vista no `viewSettingsStore` (TanStack Store, persistidas em `archigraph:settings:v1` — ADR-0010); a cena é espelho imperativo do React (ADR-0001).
+Estado do grafo em hook puro (`useGraphEditor`); configurações de vista no `viewSettingsStore` (TanStack Store, persistidas em `algo-graph:settings:v1` — ADR-0010); a cena é espelho imperativo do React (ADR-0001).
 Algoritmos = geradores puros de passos + replay integral (ADR-0002); weight obrigatório e independente da distância (ADR-0003).
 
 ## Infra & ambientes
-Remote `origin` (github.com/gugacarbo/algo-graph, público) + CI/deploy GitHub Actions → GitHub Pages (ADR-0009). Sem backend, sem banco. Persistência em `localStorage` (`archigraph:v1`).
+Remote `origin` (github.com/gugacarbo/algo-graph, público) + CI/deploy GitHub Actions → GitHub Pages (ADR-0009). Sem backend, sem banco. Persistência em `localStorage` (`algo-graph:v1`).
 NUNCA: `npm`/`npx` (usar bun) · R3F/SVG para o grafo (ADR-0001) · backend/DB sem ADR.
 Detalhe extenso: `docs/context/INFRA.md`.
 

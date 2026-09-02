@@ -17,10 +17,10 @@ Decisão datada e justificativa vivem em `docs/adr/` — cite o ADR, não copie 
 - Novo `NodeKind` exige `case` em `makeKindGeometry` (`GraphScene.ts`) + entrada em `KIND_META` (`src/types.ts`).
 
 ## Estado
-- Estado do grafo segue em hook puro (`useGraphEditor`, `src/state.ts`), persistido em `archigraph:v1`.
-- Configurações de visualização (modo 2D/3D + câmera por modo) vivem no `viewSettingsStore` (`src/settingsStore.ts`, TanStack Store — ADR-0010), persistidas em `archigraph:settings:v1` (SPEC-0001). React lê via `useSelector`; escrita só pelas actions (`setView2D`, `applySceneView`).
+- Estado do grafo segue em hook puro (`useGraphEditor`, `src/state.ts`), persistido em `algo-graph:v1`.
+- Configurações de visualização (modo 2D/3D + câmera por modo) vivem no `viewSettingsStore` (`src/settingsStore.ts`, TanStack Store — ADR-0010), persistidas em `algo-graph:settings:v1` (SPEC-0001). React lê via `useSelector`; escrita só pelas actions (`setView2D`, `applySceneView`).
 - A cena nunca persiste: recebe a vista por `setRestoredView` e devolve mudanças por `onCameraChange` (fim de interação/tween) — o espelho do ADR-0001 vale para a câmera.
-- Tema segue em `archigraph-theme` (`useTheme.ts`), independente dos dois payloads.
+- Tema segue em `algo-graph-theme` (`useTheme.ts`), independente dos dois payloads.
 - NUNCA: `useState` de configuração de vista em `App.tsx` ou `localStorage` em `GraphScene` (ADR-0010).
 
 ## Algoritmos

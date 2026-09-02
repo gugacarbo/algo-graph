@@ -1,103 +1,88 @@
 [
-  {
-    "id": "ADR-0001",
-    "path": "docs/adr/0001-cena-three-js-imperativa-como-espelho-do-react.md",
-    "layer": "adr",
-    "title": "Cena three.js imperativa como espelho do React",
-    "status": "accepted",
-    "builds-on": [
-      "ADR-0005"
-    ],
-    "superseded-by": null,
-    "implemented-by": []
-  },
-  {
-    "id": "ADR-0002",
-    "path": "docs/adr/0002-algoritmos-como-geradores-puros-de-passos-com-replay-integral.md",
-    "layer": "adr",
-    "title": "Algoritmos como geradores puros de passos com replay integral",
-    "status": "accepted",
-    "builds-on": [
-      "ADR-0001",
-      "ADR-0003"
-    ],
-    "superseded-by": null,
-    "implemented-by": []
-  },
-  {
-    "id": "ADR-0003",
-    "path": "docs/adr/0003-weight-obrigatorio-e-independente-da-distancia-3d.md",
-    "layer": "adr",
-    "title": "Weight obrigatório e independente da distância 3D",
-    "status": "accepted",
-    "builds-on": [],
-    "superseded-by": null,
-    "implemented-by": []
-  },
-  {
-    "id": "ADR-0004",
-    "path": "docs/adr/0004-heuristica-a-nao-admissivel-como-escolha-pedagogica.md",
-    "layer": "adr",
-    "title": "Heurística A* não-admissível como escolha pedagógica",
-    "status": "accepted",
-    "builds-on": [
-      "ADR-0002",
-      "ADR-0003"
-    ],
-    "superseded-by": null,
-    "implemented-by": []
-  },
-  {
-    "id": "ADR-0005",
-    "path": "docs/adr/0005-force-layout-3d-deterministico-sob-demanda-agnostico-de-peso.md",
-    "layer": "adr",
-    "title": "Force layout 3D determinístico sob demanda, agnóstico de peso",
-    "status": "accepted",
-    "builds-on": [
-      "ADR-0003"
-    ],
-    "superseded-by": null,
-    "implemented-by": []
-  },
-  {
-    "id": "ADR-0009",
-    "path": "docs/adr/0009-ci-em-github-actions-com-deploy-para-github-pages.md",
-    "layer": "adr",
-    "title": "CI em GitHub Actions com deploy para GitHub Pages",
-    "status": "accepted",
-    "builds-on": [],
-    "superseded-by": null,
-    "implemented-by": []
-  },
-  {
-    "id": "ADR-0010",
-    "path": "docs/adr/0010-estado-local-com-tanstack-store-e-configuracoes-persistidas-em-localstorage.md",
-    "layer": "adr",
-    "title": "Estado local com TanStack Store e configurações persistidas em localStorage",
-    "status": "accepted",
-    "builds-on": [
-      "ADR-0001"
-    ],
-    "superseded-by": null,
-    "implemented-by": []
-  },
-  {
-    "id": "SPEC-0001",
-    "path": "docs/specs/0001-persistencia-de-configuracoes-de-visualizacao.md",
-    "layer": "specs",
-    "title": "Persistência de configurações de visualização",
-    "status": "implemented",
-    "builds-on": [
-      "ADR-0001",
-      "ADR-0010"
-    ],
-    "superseded-by": null,
-    "implemented-by": [
-      "src/settingsStore.ts",
-      "src/settingsStore.test.ts",
-      "src/engine/GraphScene.ts",
-      "src/components/Viewport.tsx",
-      "src/App.tsx"
-    ]
-  }
+	{
+		"id": "ADR-0001",
+		"path": "docs/adr/0001-cena-three-js-imperativa-como-espelho-do-react.md",
+		"layer": "adr",
+		"title": "Cena three.js imperativa como espelho do React",
+		"status": "accepted",
+		"builds-on": ["ADR-0005"],
+		"superseded-by": null,
+		"implemented-by": []
+	},
+	{
+		"id": "ADR-0002",
+		"path": "docs/adr/0002-algoritmos-como-geradores-puros-de-passos-com-replay-integral.md",
+		"layer": "adr",
+		"title": "Algoritmos como geradores puros de passos com replay integral",
+		"status": "accepted",
+		"builds-on": ["ADR-0001", "ADR-0003"],
+		"superseded-by": null,
+		"implemented-by": []
+	},
+	{
+		"id": "ADR-0003",
+		"path": "docs/adr/0003-weight-obrigatorio-e-independente-da-distancia-3d.md",
+		"layer": "adr",
+		"title": "Weight obrigatório e independente da distância 3D",
+		"status": "accepted",
+		"builds-on": [],
+		"superseded-by": null,
+		"implemented-by": []
+	},
+	{
+		"id": "ADR-0004",
+		"path": "docs/adr/0004-heuristica-a-nao-admissivel-como-escolha-pedagogica.md",
+		"layer": "adr",
+		"title": "Heurística A* não-admissível como escolha pedagógica",
+		"status": "accepted",
+		"builds-on": ["ADR-0002", "ADR-0003"],
+		"superseded-by": null,
+		"implemented-by": []
+	},
+	{
+		"id": "ADR-0005",
+		"path": "docs/adr/0005-force-layout-3d-deterministico-sob-demanda-agnostico-de-peso.md",
+		"layer": "adr",
+		"title": "Force layout 3D determinístico sob demanda, agnóstico de peso",
+		"status": "accepted",
+		"builds-on": ["ADR-0003"],
+		"superseded-by": null,
+		"implemented-by": []
+	},
+	{
+		"id": "ADR-0009",
+		"path": "docs/adr/0009-ci-em-github-actions-com-deploy-para-github-pages.md",
+		"layer": "adr",
+		"title": "CI em GitHub Actions com deploy para GitHub Pages",
+		"status": "accepted",
+		"builds-on": [],
+		"superseded-by": null,
+		"implemented-by": []
+	},
+	{
+		"id": "ADR-0010",
+		"path": "docs/adr/0010-estado-local-com-tanstack-store-e-configuracoes-persistidas-em-localstorage.md",
+		"layer": "adr",
+		"title": "Estado local com TanStack Store e configurações persistidas em localStorage",
+		"status": "accepted",
+		"builds-on": ["ADR-0001"],
+		"superseded-by": null,
+		"implemented-by": []
+	},
+	{
+		"id": "SPEC-0001",
+		"path": "docs/specs/0001-persistencia-de-configuracoes-de-visualizacao.md",
+		"layer": "specs",
+		"title": "Persistência de configurações de visualização",
+		"status": "implemented",
+		"builds-on": ["ADR-0001", "ADR-0010"],
+		"superseded-by": null,
+		"implemented-by": [
+			"src/settingsStore.ts",
+			"src/settingsStore.test.ts",
+			"src/engine/GraphScene.ts",
+			"src/components/Viewport.tsx",
+			"src/App.tsx"
+		]
+	}
 ]

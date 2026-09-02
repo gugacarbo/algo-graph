@@ -19,10 +19,10 @@ implemented-by:
 ## Objetivo
 Ao recarregar a página, o app abre com o mesmo modo de visualização (2D/3D) e a
 mesma câmera (posição/orbit em 3D; pan/zoom em 2D) que o usuário deixou — sem
-repercutir no grafo, que continua no payload `archigraph:v1`.
+repercutir no grafo, que continua no payload `algo-graph:v1`.
 
 ## Fluxo
-1. Ao montar, o `viewSettingsStore` (`src/settingsStore.ts`) lê `archigraph:settings:v1`
+1. Ao montar, o `viewSettingsStore` (`src/settingsStore.ts`) lê `algo-graph:settings:v1`
    do `localStorage`, mergeia sobre os defaults e fica pronto (síncrono, sem flash).
 2. O `Viewport` monta a `GraphScene` e chama `setRestoredView` com a vista persistida
    — a cena abre na vista salva. Só na **primeira visita** (sem payload) a cena
@@ -34,7 +34,7 @@ repercutir no grafo, que continua no payload `archigraph:v1`.
 4. Cada escrita no store dispara persistência com debounce (~150 ms) na mesma chave.
 
 ## Contrato
-Estado persistido (chave `archigraph:settings:v1`, JSON):
+Estado persistido (chave `algo-graph:settings:v1`, JSON):
 
 ```jsonc
 {
@@ -61,7 +61,7 @@ Estado persistido (chave `archigraph:settings:v1`, JSON):
 
 | # | QUANDO ⟨gatilho⟩ | o sistema DEVE ⟨resposta⟩ |
 |---|---|---|
-| 1 | abrir com `archigraph:settings:v1` ausente | usar defaults (3D, vista inicial) e manter auto-fit no mount |
+| 1 | abrir com `algo-graph:settings:v1` ausente | usar defaults (3D, vista inicial) e manter auto-fit no mount |
 | 2 | abrir com payload JSON corrompido ou não-JSON | usar defaults, não lançar exceção |
 | 3 | abrir com payload parcial (ex.: só `view2D`) | mergear o presente e defaults para o resto |
 | 4 | valor de tipo errado (ex.: `cam3D.position.x: "abc"`) | descartar aquele campo (e o objeto que o contém) e usar o default |

@@ -2,7 +2,7 @@
 
 ## Ambientes
 - **Remote + CI**: git remote `origin` → `github.com/gugacarbo/algo-graph` (público); CI/deploy em GitHub Actions publicando em GitHub Pages (ADR-0009).
-- Sem backend, sem banco de dados, sem Docker. O app roda 100% no navegador; a única persistência é `localStorage` sob a chave `archigraph:v1` (payload `{ graph, labelSettings }`, escrita debounced 350ms, erros de storage engolidos).
+- Sem backend, sem banco de dados, sem Docker. O app roda 100% no navegador; a única persistência é `localStorage` sob a chave `algo-graph:v1` (payload `{ graph, labelSettings }`, escrita debounced 350ms, erros de storage engolidos).
 - Nunca introduzir backend ou banco sem ADR. CI existe desde ADR-0009 — qualquer mudança no pipeline (novo host, novo gate) também exige ADR.
 
 ## Stack (versões do package.json)

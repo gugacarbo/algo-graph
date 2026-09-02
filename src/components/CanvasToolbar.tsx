@@ -27,6 +27,7 @@ export function CanvasToolbar(p: CanvasToolbarProps) {
         onClick={p.onAddNode}
         disabled={p.locked}
         title="Add node (or double-click empty space)"
+        aria-label="Add node"
       >
         <IconPlus />
       </button>
@@ -36,6 +37,7 @@ export function CanvasToolbar(p: CanvasToolbarProps) {
         onClick={p.onToggleConnect}
         disabled={p.locked}
         title="Connect two nodes: click source, then target"
+        aria-label="Connect nodes"
       >
         <IconLink />
       </button>
@@ -45,6 +47,7 @@ export function CanvasToolbar(p: CanvasToolbarProps) {
         onClick={p.onAutoLayout}
         disabled={p.locked}
         title="Re-arrange node positions only — weights and connections are untouched"
+        aria-label="Auto layout"
       >
         <IconWand />
       </button>
@@ -53,6 +56,7 @@ export function CanvasToolbar(p: CanvasToolbarProps) {
         className="btn icon-btn"
         onClick={p.onFit}
         title="Frame graph"
+        aria-label="Frame graph"
       >
         <IconFrame />
       </button>

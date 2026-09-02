@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useSelector } from "@tanstack/react-store";
 import { Viewport } from "./components/Viewport";
 import { TopBar } from "./components/TopBar";
+import { CanvasToolbar } from "./components/CanvasToolbar";
 import { SettingsDialog } from "./components/SettingsDialog";
 import { GraphPanel } from "./components/panels/GraphPanel";
 import { InspectorPanel } from "./components/panels/InspectorPanel";
@@ -354,15 +355,6 @@ export default function App() {
         view2D={view2D}
         onView2D={setView2D}
         labelSettings={editor.labelSettings}
-        onAddNode={() =>
-          structuralGuard(() => {
-            const id = editor.addNode();
-            setSelection({ type: "node", id });
-          })
-        }
-        onToggleConnect={handleToggleConnect}
-        onAutoLayout={handleAutoLayout}
-        onFit={() => sceneRef.current?.fitToView()}
         onExport={handleExport}
         onImport={handleImport}
         onLabelSettings={editor.setLabelSettings}
@@ -391,6 +383,20 @@ export default function App() {
             onAddNodeAt={handleAddNodeAt}
             onConnectPick={handleConnectPick}
             onCameraChange={handleCameraChange}
+          />
+
+          <CanvasToolbar
+            locked={locked || layingOut}
+            connectActive={connect.active}
+            onAddNode={() =>
+              structuralGuard(() => {
+                const id = editor.addNode();
+                setSelection({ type: "node", id });
+              })
+            }
+            onToggleConnect={handleToggleConnect}
+            onAutoLayout={handleAutoLayout}
+            onFit={() => sceneRef.current?.fitToView()}
           />
 
           {/* state legend */}
@@ -523,6 +529,8 @@ export default function App() {
                 graph={editor.graph}
                 selection={selection}
                 locked={locked}
+                nodeLabelDefaults={editor.labelSettings.nodeDefaults}
+                edgeLabelDefaults={editor.labelSettings.edgeDefaults}
                 onUpdateNode={handleUpdateNode}
                 onRemoveNode={handleRemoveNode}
                 onUpdateEdge={handleUpdateEdge}

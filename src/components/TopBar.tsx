@@ -1,19 +1,15 @@
 import { useRef, useState } from "react";
-import type { LabelSettings } from "../types";
+import type { LabelSettings, LabelToggleKey } from "../types";
 import { useTheme } from "../hooks/useTheme";
 import {
   IconDownload,
-  IconFrame,
   IconGear,
-  IconLink,
   IconLock,
   IconLogo,
   IconMoon,
-  IconPlus,
   IconSun,
   IconTag,
   IconUpload,
-  IconWand,
 } from "./icons";
 
 interface TopBarProps {
@@ -22,10 +18,6 @@ interface TopBarProps {
   view2D: boolean;
   onView2D: (v: boolean) => void;
   labelSettings: LabelSettings;
-  onAddNode: () => void;
-  onToggleConnect: () => void;
-  onAutoLayout: () => void;
-  onFit: () => void;
   onExport: () => void;
   onImport: (file: File) => void;
   onLabelSettings: (s: LabelSettings) => void;
@@ -38,7 +30,7 @@ export function TopBar(p: TopBarProps) {
   const fileRef = useRef<HTMLInputElement>(null);
   const { theme, toggleTheme } = useTheme();
 
-  const LabelToggle = ({ k, label }: { k: keyof LabelSettings; label: string }) => (
+  const LabelToggle = ({ k, label }: { k: LabelToggleKey; label: string }) => (
     <label className="flex cursor-pointer items-center gap-2 rounded px-2 py-1.5 row-hover">
       <input
         type="checkbox"
@@ -71,25 +63,6 @@ export function TopBar(p: TopBarProps) {
       </div>
 
       <div className="mx-1 h-6 w-px" style={{ background: "var(--line)" }} />
-
-      <button type="button" className="btn" onClick={p.onAddNode} disabled={p.locked} title="Add node (or double-click empty space)">
-        <IconPlus /> Node
-      </button>
-      <button
-        type="button"
-        className={`btn ${p.connectActive ? "btn-on" : ""}`}
-        onClick={p.onToggleConnect}
-        disabled={p.locked}
-        title="Connect two nodes: click source, then target"
-      >
-        <IconLink /> Connect
-      </button>
-      <button type="button" className="btn" onClick={p.onAutoLayout} disabled={p.locked} title="Re-arrange node positions only — weights and connections are untouched">
-        <IconWand /> Auto Layout
-      </button>
-      <button type="button" className="btn icon-btn" onClick={p.onFit} title="Frame graph">
-        <IconFrame />
-      </button>
 
       {/* 2D / 3D camera switch */}
       <div

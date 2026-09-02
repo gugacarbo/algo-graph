@@ -351,7 +351,6 @@ export default function App() {
     <div className="flex h-full flex-col">
       <TopBar
         locked={locked || layingOut}
-        connectActive={connect.active}
         view2D={view2D}
         onView2D={setView2D}
         labelSettings={editor.labelSettings}

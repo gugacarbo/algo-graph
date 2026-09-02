@@ -14,7 +14,6 @@ import {
 
 interface TopBarProps {
   locked: boolean;
-  connectActive: boolean;
   view2D: boolean;
   onView2D: (v: boolean) => void;
   labelSettings: LabelSettings;
